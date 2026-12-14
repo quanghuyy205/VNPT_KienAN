@@ -1,0 +1,75 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              Int           @id @default(autoincrement())
+  fullName        String        @map("full_name")
+  email           String        @unique
+  passwordHash    String        @map("password_hash")
+  role            String
+  createdAt       DateTime      @default(now()) @map("created_at")
+
+  createdTickets  Ticket[]      @relation("CustomerTickets")
+  assignedTickets Ticket[]      @relation("TechnicianTickets")
+  events          TicketEvent[] @relation("ActorEvents")
+  fromTechEvents  TicketEvent[] @relation("FromTechEvents")
+  toTechEvents    TicketEvent[] @relation("ToTechEvents")
+
+  @@map("users")
+}
+
+model Ticket {
+  id             Int           @id @default(autoincrement())
+  code           String        @unique
+  customerId     Int           @map("customer_id")
+  technicianId   Int?          @map("technician_id")
+  title          String
+  description    String
+  category       String
+  priority       String        @default("NORMAL")
+  status         String        @default("NEW")
+  contactPhone   String?       @map("contact_phone")
+  serviceAddress String?       @map("service_address")
+  resolutionNote String?       @map("resolution_note")
+  version        Int           @default(1)
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+  resolvedAt     DateTime?     @map("resolved_at")
+  closedAt       DateTime?     @map("closed_at")
+
+  customer       User          @relation("CustomerTickets", fields: [customerId], references: [id], onDelete: Restrict)
+  technician     User?         @relation("TechnicianTickets", fields: [technicianId], references: [id], onDelete: Restrict)
+  events         TicketEvent[]
+
+  @@index([customerId])
+  @@index([technicianId])
+  @@index([status])
+  @@map("tickets")
+}
+
+model TicketEvent {
+  id               Int      @id @default(autoincrement())
+  ticketId         Int      @map("ticket_id")
+  actorId          Int      @map("actor_id")
+  eventType        String   @map("event_type")
+  fromStatus       String?  @map("from_status")
+  toStatus         String?  @map("to_status")
+  fromTechnicianId Int?     @map("from_technician_id")
+  toTechnicianId   Int?     @map("to_technician_id")
+  note             String
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  ticket           Ticket   @relation(fields: [ticketId], references: [id], onDelete: Restrict)
+  actor            User     @relation("ActorEvents", fields: [actorId], references: [id], onDelete: Restrict)
+  fromTechnician   User?    @relation("FromTechEvents", fields: [fromTechnicianId], references: [id], onDelete: Restrict)
+  toTechnician     User?    @relation("ToTechEvents", fields: [toTechnicianId], references: [id], onDelete: Restrict)
+
+  @@index([ticketId])
+  @@map("ticket_events")
+}

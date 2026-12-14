@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+
+# Next.js build output & TypeScript cache
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Environment variables (không đưa tệp .env chứa bí mật lên kho công khai)
+.env
+.env.local
+.env.*.local
+
+# SQLite local database files & backups
+prisma/*.db
+prisma/*.db-journal
+prisma/*.db-shm
+prisma/*.db-wal
+backups/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Local-only review notes, report files, docs, diagrams & helper scripts
+Danh_gia_chi_tiet_BCTT_Pham_Quang_Huy.docx
+ruledoc.md
+HUONG_DAN_CHAY_HE_THONG.md
+KHOI_DONG_HE_THONG.bat
+RESET_DU_LIEU_DEMO.bat
+docs/
+diagrams/
+report-drafts/
+output/
+tools-local/
+
+# Logs & OS / Office lock files
+npm-debug.log*
+.DS_Store
+Thumbs.db
+~$*
